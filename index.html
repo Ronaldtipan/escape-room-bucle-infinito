@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Room: Bucle Infinito · Fundamentos de programación</title>
+<meta name="description" content="Escape room educativo con retos encadenados sobre fundamentos de programación: tipos de datos, estructuras de control, arreglos y funciones.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307070f'/%3E%3Cpath d='M22 28v-6a10 10 0 0 1 20 0v6' fill='none' stroke='%23e46bdf' stroke-width='5'/%3E%3Crect x='16' y='28' width='32' height='24' rx='5' fill='%232628DD'/%3E%3C/svg%3E">
+<style>
+/* =====================================================================
+   ESCAPE ROOM · BUCLE INFINITO
+   Paleta: azul #2628DD, magenta #C419BE, blanco y negro.
+   ===================================================================== */
+:root{
+  --bg:#07070f;--bg2:#0d0c1c;--card:#12112a;--card2:#1a1840;--line:#2a2858;
+  --tx:#fff;--tx2:#b4b3d6;--mag:#e46bdf;--azul:#9c9eff;--ok:#7fd6ab;--er:#ff8a9a;--wa:#ffd27a;
+  --grad:linear-gradient(120deg,#2628DD,#6a1fd0 50%,#C419BE);
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg);
+  background-image:radial-gradient(800px 480px at 90% -10%,rgba(196,25,190,.22),transparent 60%),radial-gradient(760px 520px at -10% 20%,rgba(38,40,221,.24),transparent 60%),
+  linear-gradient(rgba(38,40,221,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(38,40,221,.05) 1px,transparent 1px);
+  background-size:auto,auto,36px 36px,36px 36px;background-attachment:fixed;min-height:100vh}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em}
+p{margin:0 0 .9em}
+code,pre,.mono{font-family:var(--mono)}
+:focus-visible{outline:3px solid var(--mag);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(100% - 32px,980px);margin-inline:auto}
+[hidden]{display:none!important}
+
+/* Barra superior */
+.barra{position:sticky;top:0;z-index:20;background:rgba(7,7,15,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.barra .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-height:64px;padding:8px 0}
+.logo{font:700 1.05rem var(--mono);display:flex;align-items:center;gap:10px}
+.logo i{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-style:normal}
+.stats{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.stat{font:600 .88rem var(--mono);padding:6px 11px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--tx2)}
+.stat b{color:var(--tx)}
+.progreso{height:6px;background:var(--bg2)}
+.progreso i{display:block;height:100%;width:0;background:var(--grad);transition:width .5s}
+
+/* Botones y tarjetas */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font:650 1rem system-ui,sans-serif;cursor:pointer;transition:transform .15s,filter .2s,border-color .2s}
+.btn:hover{border-color:var(--mag)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--grad);border-color:transparent;box-shadow:0 10px 26px -12px rgba(196,25,190,.75)}
+.btn.pri:hover{filter:brightness(1.12)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:.92rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,3vw,28px)}
+.eyebrow{font:600 .82rem var(--mono);color:var(--mag);letter-spacing:.04em;margin-bottom:6px;display:block}
+.eyebrow::before{content:"// "}
+.muted{color:var(--tx2)}
+
+/* Intro */
+.intro{padding:48px 0 24px}
+.intro h1{font-size:clamp(2rem,5vw,3.1rem)}
+.intro h1 span{background:linear-gradient(90deg,var(--azul),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
+.terminal{background:#05050b;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:22px 0}
+.terminal__cab{display:flex;gap:7px;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.terminal__cab i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.terminal__cab i:nth-child(2){background:#febc2e}.terminal__cab i:nth-child(3){background:#28c840}
+.terminal__cuerpo{padding:18px 20px;font:500 .98rem/1.75 var(--mono);color:var(--tx2)}
+.terminal__cuerpo .alerta{color:var(--er)}.terminal__cuerpo .ok{color:var(--ok)}.terminal__cuerpo b{color:var(--tx)}
+.ficha{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 24px}
+.ficha div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.93rem;color:var(--tx2)}
+.ficha b{display:block;color:var(--tx);font:600 .8rem var(--mono);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.reglas{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:8px;color:var(--tx2)}
+.reglas li::before{content:"▹ ";color:var(--mag)}
+
+/* Inventario de fragmentos */
+.inventario{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 22px}
+.inventario .slots{display:flex;gap:8px}
+.slot{width:44px;height:52px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font:800 1.4rem var(--mono);color:var(--tx2)}
+.slot.lleno{border-style:solid;border-color:transparent;background:var(--grad);color:#fff;animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.15)}}
+
+/* Retos */
+.retos{display:grid;gap:16px;padding-bottom:30px}
+.reto{position:relative}
+.reto.bloqueado{opacity:.55}
+.reto.bloqueado .cuerpo{display:none}
+.reto.resuelto{border-color:rgba(127,214,171,.5)}
+.reto__cab{display:flex;align-items:center;gap:14px}
+.num{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:800 1.05rem var(--mono);background:var(--card2);border:1px solid var(--line)}
+.reto.activo .num{background:var(--grad);border-color:transparent}
+.reto.resuelto .num{background:rgba(127,214,171,.15);color:var(--ok);border-color:rgba(127,214,171,.5)}
+.reto__cab h2{font-size:1.2rem;margin:0}
+.reto__cab .tipo{font:600 .8rem var(--mono);color:var(--azul)}
+.estado{margin-left:auto;font:600 .82rem var(--mono);padding:4px 10px;border-radius:99px;background:var(--bg2);color:var(--tx2);white-space:nowrap}
+.reto.activo .estado{color:var(--mag)}
+.reto.resuelto .estado{color:var(--ok)}
+.cuerpo{margin-top:18px}
+.mision{border-left:3px solid var(--mag);padding:4px 0 4px 14px;color:var(--tx2);font-style:italic;margin-bottom:14px}
+pre.codigo{background:#05050b;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:.92rem;line-height:1.6;color:#dcdcff;margin:0 0 16px}
+pre.codigo .k{color:#c58bff}pre.codigo .n{color:#ffd27a}pre.codigo .c{color:#7b7aa6}pre.codigo .s{color:#f29cee}
+.opciones{display:grid;gap:10px;margin-bottom:16px}
+.opcion{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);cursor:pointer}
+.opcion:hover{border-color:var(--azul)}
+.opcion:has(input:checked){border-color:var(--mag);background:rgba(196,25,190,.12)}
+.opcion input{width:18px;height:18px;accent-color:#C419BE}
+.campo{display:block;font-weight:600;margin-bottom:8px}
+input[type=text],select{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:46px;max-width:100%}
+input[type=text]{width:min(100%,360px);font-family:var(--mono)}
+input.codigo-num{width:200px;letter-spacing:.4em;font-size:1.3rem;text-align:center}
+.pareo{display:grid;grid-template-columns:minmax(120px,.5fr) 1fr;gap:10px 14px;align-items:center;margin-bottom:16px}
+.pareo b{font-family:var(--mono);color:var(--azul)}
+.pareo select{width:100%}
+.orden{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.orden li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.orden li .t{flex:1}
+.orden li .p{font:800 .9rem var(--mono);color:var(--mag);width:22px}
+.orden button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);cursor:pointer;font-size:1rem}
+.orden button:disabled{opacity:.35;cursor:default}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:.97rem}
+.msg.ok{background:rgba(127,214,171,.12);border:1px solid rgba(127,214,171,.45);color:#c9f2dd}
+.msg.er{background:rgba(255,138,154,.1);border:1px solid rgba(255,138,154,.45);color:#ffd0d6}
+.msg.pista{background:rgba(255,210,122,.08);border:1px solid rgba(255,210,122,.4);color:#ffe7b5}
+.msg b{color:#fff}
+.candado{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--tx2);font-size:.92rem}
+
+/* Final y docente */
+.logro{text-align:center;padding:44px 24px;border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border-radius:24px;margin:10px 0 30px}
+.logro .medalla{width:96px;height:96px;margin:0 auto 16px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:2.6rem;box-shadow:0 0 0 10px rgba(196,25,190,.15)}
+.logro h2{font-size:clamp(1.7rem,4vw,2.4rem)}
+.resumen{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px 0 24px}
+.resumen div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:.92rem;color:var(--tx2)}
+.resumen b{display:block;font:800 1.4rem var(--mono);color:var(--tx)}
+.docente{margin:10px 0 60px}
+.docente table{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:12px}
+.docente th,.docente td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.docente th{background:var(--bg2);font:600 .82rem var(--mono);color:var(--azul);text-transform:uppercase;letter-spacing:.05em}
+.docente td code{color:var(--mag)}
+.docente h3{margin-top:26px;font-size:1.1rem}
+.docente ol,.docente ul{color:var(--tx2);padding-left:20px}
+.tabla-scroll{overflow-x:auto}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--tx2);font-size:.9rem}
+@media (max-width:700px){
+  .ficha{grid-template-columns:1fr}
+  .pareo{grid-template-columns:1fr}
+  .estado{display:none}
+  .slot{width:38px;height:46px;font-size:1.2rem}
+  .stats{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.barra,.btn,#sala,#intro .fila{display:none!important}body{background:#fff;color:#000}.card,.docente th,.docente td{background:#fff;color:#000;border-color:#999}}
+</style>
+</head>
+<body>
+<header class="barra">
+  <div class="wrap">
+    <div class="logo"><i aria-hidden="true">🔒</i>Escape Room · Bucle Infinito</div>
+    <div class="stats" aria-label="Estado de la misión">
+      <span class="stat">Retos <b id="sRetos">0/6</b></span>
+      <span class="stat">Tiempo <b id="sTiempo">00:00</b></span>
+      <span class="stat">Pistas <b id="sPistas">0</b></span>
+    </div>
+  </div>
+  <div class="progreso" role="progressbar" aria-label="Avance de la misión" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="barra"><i></i></div>
+</header>
+
+<main class="wrap" id="principal">
+  <!-- ============ 1. HISTORIA INICIAL ============ -->
+  <section class="intro" id="intro" aria-labelledby="titulo">
+    <span class="eyebrow">misión 01 · fundamentos de programación</span>
+    <h1 id="titulo">Atrapados en el <span>Bucle Infinito</span></h1>
+    <div class="terminal" role="region" aria-label="Mensaje del sistema">
+      <div class="terminal__cab" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="terminal__cuerpo">
+        <p><span class="alerta">[ALERTA]</span> 08:59 · Un virus llamado <b>Bucle Infinito</b> tomó el control del laboratorio de cómputo.</p>
+        <p>Las puertas se cerraron y el sistema repite la misma instrucción una y otra vez. Tú y tu equipo están dentro.</p>
+        <p>La única salida es reiniciar el servidor con la <b>clave de despliegue</b>. El virus la partió en <b>6 fragmentos</b> y los escondió detrás de 6 terminales.</p>
+        <p>Cada terminal se abre solo cuando resuelves la anterior. Reúne las 6 letras, forma la clave y escapa.</p>
+        <p class="ok">&gt; ¿Listo, desarrollador? Escribe tu primera línea de código hacia la libertad_</p>
+      </div>
+    </div>
+    <div class="ficha">
+      <div><b>Tema</b>Fundamentos de programación: tipos de datos, estructuras de control, arreglos y funciones.</div>
+      <div><b>Nivel</b>Primer semestre · Tecnología Superior en Desarrollo de Software.</div>
+      <div><b>Resultado de aprendizaje</b>Analiza algoritmos sencillos y predice su resultado aplicando tipos de datos, estructuras de control, arreglos y funciones.</div>
+    </div>
+    <ul class="reglas">
+      <li>Resuelve los retos en orden: cada uno desbloquea el siguiente.</li>
+      <li>Cada reto correcto te entrega una letra de la clave final.</li>
+      <li>Si te bloqueas, pide una pista. Úsalas con estrategia: quedan registradas.</li>
+      <li>Los ejemplos de código están en JavaScript, pero la lógica es la misma en cualquier lenguaje.</li>
+    </ul>
+    <div class="fila">
+      <button class="btn pri" id="btnIniciar" type="button">▶ Iniciar misión</button>
+      <a class="btn" href="#docente">Ver sección del docente</a>
+    </div>
+  </section>
+
+  <!-- ============ 2. RETOS ============ -->
+  <section id="sala" hidden aria-labelledby="tSala">
+    <h2 id="tSala" class="sr">Retos del escape room</h2>
+    <div class="inventario">
+      <span class="eyebrow" style="margin:0">fragmentos de la clave</span>
+      <div class="slots" id="slots" aria-live="polite"></div>
+    </div>
+    <div class="retos" id="retos"></div>
+    <div id="final" hidden></div>
+  </section>
+
+  <!-- ============ 3. SECCIÓN DEL DOCENTE ============ -->
+  <section class="docente card" id="docente" aria-labelledby="tDoc">
+    <span class="eyebrow">solo para el docente</span>
+    <h2 id="tDoc">Solucionario completo</h2>
+    <p class="muted">Contiene todas las respuestas. Escribe la clave del docente para mostrarlo.</p>
+    <form class="fila" id="formDoc" autocomplete="off">
+      <label class="sr" for="claveDoc">Clave del docente</label>
+      <input type="text" id="claveDoc" placeholder="Clave del docente">
+      <button class="btn" type="submit">Mostrar soluciones</button>
+    </form>
+    <div id="msgDoc" aria-live="polite"></div>
+    <div id="solucionario" hidden></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Escape Room educativo · Fundamentos de programación · Funciona sin conexión a internet.</div>
+</footer>
+
+<script>
+'use strict';
+/* =====================================================================
+   CONFIGURACIÓN Y DATOS DE LOS RETOS
+   Para crear otro escape room, cambia el arreglo RETOS y CLAVE_FINAL.
+   ===================================================================== */
+/* Clave para ver el solucionario. Cámbiala aquí. No es una protección real:
+   solo evita que los estudiantes lo abran por accidente. */
+const CLAVE_DOCENTE = 'DOCENTE';
+const CLAVE_FINAL = 'DEPLOY';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s\-_.]/g, '');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mezclar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const RETOS = [
+  {
+    titulo: 'Terminal 1 · El dato disfrazado',
+    tipo: 'Opción múltiple',
+    letra: 'O',
+    mision: 'El virus cambió los tipos de datos del sistema. Descubre cuál es el verdadero.',
+    enunciado: '¿De qué tipo de dato es el valor que se guarda en <code>edad</code>?',
+    codigo: '<span class="k">let</span> edad = <span class="s">"25"</span>;',
+    opciones: ['Number (número)', 'String (cadena de texto)', 'Boolean (lógico)', 'Undefined (sin definir)'],
+    correcta: 1,
+    porOpcion: [
+      'Parece un número, pero fíjate en lo que lo rodea.',
+      '',
+      'Un booleano solo puede ser true o false.',
+      'La variable sí tiene un valor asignado.'
+    ],
+    ok: 'Las comillas convierten cualquier contenido en texto. "25" es un String; 25 sin comillas sería un Number.',
+    pistas: ['Mira con atención los símbolos que encierran al 25.', 'Todo lo que va entre comillas en JavaScript es texto.'],
+    solucion: '<b>String.</b> El valor está entre comillas, por lo tanto es una cadena de texto. Sin comillas (25) sería Number.'
+  },
+  {
+    titulo: 'Terminal 2 · La adivinanza del ciclo',
+    tipo: 'Adivinanza lógica',
+    letra: 'Y',
+    mision: 'La segunda puerta solo responde a quien conoce sus ciclos.',
+    enunciado: '<i>"Primero hago mi trabajo y después pregunto si debo continuar. Por eso, aunque la condición sea falsa desde el inicio, siempre me ejecuto al menos una vez."</i><br>¿Qué estructura de repetición soy?',
+    entrada: { tipo: 'texto', etiqueta: 'Escribe el nombre de la estructura', placeholder: 'Ej.: for' },
+    respuestas: ['dowhile', 'hacermientras', 'ciclodowhile', 'bucledowhile'],
+    ok: 'El ciclo do…while evalúa la condición al final, así que su bloque se ejecuta como mínimo una vez. En cambio, while y for preguntan antes de ejecutar.',
+    error: 'Esa estructura pregunta antes de ejecutar. Busca la que pregunta después.',
+    pistas: ['Tiene dos palabras en inglés: una significa "hacer" y otra "mientras".', 'Su forma es: do { … } while (condición);'],
+    solucion: '<b>do…while</b> (se aceptan "do while", "do-while" y "hacer mientras"). Evalúa la condición al final, por eso se ejecuta al menos una vez.'
+  },
+  {
+    titulo: 'Terminal 3 · Conexiones cruzadas',
+    tipo: 'Relacionar conceptos',
+    letra: 'E',
+    mision: 'El virus desconectó los cables de la memoria. Vuelve a unir cada concepto con su definición.',
+    enunciado: 'Relaciona cada concepto con su definición correcta.',
+    pares: [
+      ['Variable', 'Espacio con nombre que guarda un valor que puede cambiar.'],
+      ['Constante', 'Valor que no cambia durante la ejecución del programa.'],
+      ['Función', 'Bloque de código reutilizable que recibe parámetros y puede devolver un valor.'],
+      ['Arreglo', 'Colección ordenada de elementos a los que se accede por su índice.']
+    ],
+    ok: 'Variables y constantes guardan datos (unas cambian, otras no), las funciones agrupan instrucciones reutilizables y los arreglos guardan varios valores en orden.',
+    error: 'Algunas conexiones están cruzadas. Revisa cuáles guardan datos y cuáles agrupan instrucciones.',
+    pistas: ['La palabra "reutilizable" describe a algo que se puede llamar muchas veces.', 'La palabra "índice" solo tiene sentido cuando hay varios elementos en orden.'],
+    solucion: 'Variable → valor que puede cambiar · Constante → valor que no cambia · Función → bloque reutilizable con parámetros · Arreglo → colección ordenada accesible por índice.'
+  },
+  {
+    titulo: 'Terminal 4 · El algoritmo desordenado',
+    tipo: 'Ordenar secuencia',
+    letra: 'D',
+    mision: 'Los pasos para crear un programa quedaron revueltos. Ordénalos para restaurar el protocolo.',
+    enunciado: 'Ordena las fases de resolución de un problema con programación, de la primera a la última. Usa las flechas.',
+    secuencia: [
+      'Analizar el problema: identificar entradas, proceso y salidas.',
+      'Diseñar el algoritmo con pseudocódigo o diagrama de flujo.',
+      'Codificar el algoritmo en un lenguaje de programación.',
+      'Probar el programa y depurar los errores.',
+      'Documentar y dar mantenimiento al programa.'
+    ],
+    ok: 'Primero se entiende el problema, luego se diseña la solución, después se escribe el código, se prueba y finalmente se documenta y mantiene.',
+    error: 'Algunos pasos están fuera de lugar. Pregúntate: ¿se puede programar algo sin haberlo diseñado antes?',
+    pistas: ['No se puede diseñar una solución sin entender antes el problema.', 'Las pruebas solo son posibles cuando ya existe código.'],
+    solucion: '1) Analizar · 2) Diseñar el algoritmo · 3) Codificar · 4) Probar y depurar · 5) Documentar y mantener.'
+  },
+  {
+    titulo: 'Terminal 5 · El candado numérico',
+    tipo: 'Código numérico',
+    letra: 'L',
+    mision: 'Este candado se abre con el número que imprime el programa. Haz la prueba de escritorio.',
+    enunciado: '¿Qué valor muestra la consola al terminar? Ese número es el código del candado.',
+    codigo: '<span class="k">let</span> total = <span class="n">0</span>;\n<span class="k">for</span> (<span class="k">let</span> i = <span class="n">1</span>; i &lt;= <span class="n">6</span>; i++) {\n  <span class="k">if</span> (i % <span class="n">2</span> === <span class="n">0</span>) {\n    total += i * <span class="n">10</span>;   <span class="c">// i es par</span>\n  } <span class="k">else</span> {\n    total += i;        <span class="c">// i es impar</span>\n  }\n}\nconsole.log(total);',
+    entrada: { tipo: 'numero', etiqueta: 'Código del candado', placeholder: '???' },
+    respuestas: ['129'],
+    ok: 'Impares: 1 + 3 + 5 = 9. Pares multiplicados por 10: 20 + 40 + 60 = 120. Total: 9 + 120 = 129.',
+    error: 'El candado no abre. Haz una tabla con i y total en cada vuelta del ciclo.',
+    pistas: ['i % 2 === 0 significa que i es par. El ciclo recorre i = 1, 2, 3, 4, 5 y 6.', 'Suma por separado los impares (1, 3, 5) y los pares multiplicados por 10 (2, 4, 6).'],
+    solucion: '<b>129.</b> Impares: 1 + 3 + 5 = 9. Pares × 10: 20 + 40 + 60 = 120. Total = 129.'
+  },
+  {
+    titulo: 'Terminal 6 · La función misteriosa',
+    tipo: 'Resolver un problema',
+    letra: 'P',
+    mision: 'Última terminal. El núcleo del virus es una función. Calcula lo que devuelve para desactivarlo.',
+    enunciado: '¿Qué número devuelve <code>misterio([4, 9, 2, 9, 7])</code>?',
+    codigo: '<span class="k">function</span> misterio(lista) {\n  <span class="k">let</span> mayor = lista[<span class="n">0</span>];\n  <span class="k">let</span> pos = <span class="n">0</span>;\n  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">1</span>; i &lt; lista.length; i++) {\n    <span class="k">if</span> (lista[i] &gt; mayor) {\n      mayor = lista[i];\n      pos = i;\n    }\n  }\n  <span class="k">return</span> pos * mayor;\n}',
+    entrada: { tipo: 'numero', etiqueta: 'Valor que devuelve la función', placeholder: '?' },
+    respuestas: ['9'],
+    ok: 'El mayor es 9 y aparece primero en la posición 1 (los índices empiezan en 0). El segundo 9 no lo reemplaza porque la condición usa > y no >=. Resultado: 1 × 9 = 9.',
+    error: 'Revisa dos detalles: desde qué número empiezan los índices y qué pasa cuando aparece un valor igual al mayor.',
+    pistas: ['Los índices empiezan en 0: el 4 está en la posición 0 y el primer 9 en la posición 1.', 'La condición es lista[i] > mayor. ¿El segundo 9 es mayor que 9?'],
+    solucion: '<b>9.</b> mayor = 9 en la posición 1. El segundo 9 (posición 3) no cumple 9 > 9, así que pos sigue en 1. Devuelve 1 × 9 = 9.'
+  }
+];
+
+/* =====================================================================
+   ESTADO
+   ===================================================================== */
+const E = { actual: 0, resueltos: [], pistas: 0, intentos: 0, inicio: null, timer: null, fin: false, ordenes: {} };
+
+/* =====================================================================
+   RENDER DE LOS RETOS
+   ===================================================================== */
+function cuerpoReto(r, i) {
+  let h = `<p class="mision">${r.mision}</p><p>${r.enunciado}</p>`;
+  if (r.codigo) h += `<pre class="codigo"><code>${r.codigo}</code></pre>`;
+  if (r.opciones) {
+    h += `<fieldset style="border:0;padding:0;margin:0"><legend class="sr">Opciones</legend><div class="opciones">${r.opciones.map((o, k) =>
+      `<label class="opcion"><input type="radio" name="r${i}" value="${k}"> ${esc(o)}</label>`).join('')}</div></fieldset>`;
+  } else if (r.pares) {
+    const defs = mezclar(r.pares.map(p => p[1]));
+    h += `<div class="pareo">${r.pares.map((p, k) =>
+      `<label for="r${i}p${k}"><b>${esc(p[0])}</b></label><select id="r${i}p${k}" data-k="${k}"><option value="">— Elige la definición —</option>${defs.map(d => `<option>${esc(d)}</option>`).join('')}</select>`).join('')}</div>`;
+  } else if (r.secuencia) {
+    let ini = mezclar(r.secuencia);
+    while (ini.join() === r.secuencia.join()) ini = mezclar(r.secuencia);
+    E.ordenes[i] = ini;
+    h += `<ol class="orden" id="orden${i}"></ol>`;
+  } else if (r.entrada) {
+    h += `<label class="campo" for="r${i}in">${r.entrada.etiqueta}</label><input type="text" id="r${i}in" class="${r.entrada.tipo === 'numero' ? 'codigo-num' : ''}" placeholder="${r.entrada.placeholder}" ${r.entrada.tipo === 'numero' ? 'inputmode="numeric"' : ''} autocomplete="off" spellcheck="false">`;
+  }
+  h += `<div class="fila" style="margin-top:16px"><button class="btn pri" type="button" data-comprobar="${i}">Comprobar</button><button class="btn sm" type="button" data-pista="${i}">💡 Pedir pista (${r.pistas.length})</button></div>
+        <div id="pistas${i}"></div><div id="msg${i}" aria-live="polite"></div>`;
+  return h;
+}
+function pintarOrden(i) {
+  const ol = $('#orden' + i); if (!ol) return;
+  const a = E.ordenes[i];
+  ol.innerHTML = a.map((t, k) => `<li><span class="p">${k + 1}</span><span class="t">${esc(t)}</span>
+    <button type="button" data-mover="${i}" data-k="${k}" data-d="-1" aria-label="Subir: ${esc(t)}" ${k ? '' : 'disabled'}>▲</button>
+    <button type="button" data-mover="${i}" data-k="${k}" data-d="1" aria-label="Bajar: ${esc(t)}" ${k < a.length - 1 ? '' : 'disabled'}>▼</button></li>`).join('');
+}
+function pintarRetos() {
+  $('#retos').innerHTML = RETOS.map((r, i) =>
+    `<article class="card reto bloqueado" id="reto${i}" aria-labelledby="treto${i}">
+       <div class="reto__cab"><span class="num">${i + 1}</span><div><div class="tipo">${r.tipo}</div><h3 id="treto${i}" style="font-size:1.15rem;margin:0">${r.titulo}</h3></div><span class="estado" id="est${i}">🔒 Bloqueado</span></div>
+       <div class="cuerpo">${cuerpoReto(r, i)}</div>
+       <p class="candado" id="cand${i}">🔒 Resuelve la terminal ${i} para abrir esta.</p>
+     </article>`).join('') +
+    `<article class="card reto bloqueado" id="puerta" aria-labelledby="tpuerta">
+       <div class="reto__cab"><span class="num">🚪</span><div><div class="tipo">Puerta final</div><h3 id="tpuerta" style="font-size:1.15rem;margin:0">La clave de despliegue</h3></div><span class="estado" id="estP">🔒 Bloqueado</span></div>
+       <div class="cuerpo">
+         <p class="mision">Tienes los 6 fragmentos, pero el virus los desordenó.</p>
+         <p>Ordena las letras <b class="mono" id="letrasP"></b> para formar la palabra en inglés que usan los desarrolladores cuando <b>publican un programa para que los usuarios puedan usarlo</b>.</p>
+         <label class="campo" for="rPin">Clave de despliegue</label>
+         <input type="text" id="rPin" class="codigo-num" maxlength="12" autocomplete="off" spellcheck="false" style="text-transform:uppercase;width:260px">
+         <div class="fila" style="margin-top:16px"><button class="btn pri" type="button" id="btnPuerta">Abrir la puerta</button><button class="btn sm" type="button" id="pistaPuerta">💡 Pedir pista (1)</button></div>
+         <div id="pistasP"></div><div id="msgP" aria-live="polite"></div>
+       </div>
+       <p class="candado">🔒 Reúne los 6 fragmentos para activar la puerta.</p>
+     </article>`;
+  RETOS.forEach((r, i) => { if (r.secuencia) pintarOrden(i); });
+  $('#slots').innerHTML = RETOS.map((_, i) => `<span class="slot" id="slot${i}" aria-label="Fragmento ${i + 1}: vacío">?</span>`).join('');
+}
+
+/* =====================================================================
+   LÓGICA DEL JUEGO
+   ===================================================================== */
+function activar(i) {
+  const el = $('#reto' + i); if (!el) return;
+  el.classList.remove('bloqueado'); el.classList.add('activo');
+  $('#est' + i).textContent = '▶ En curso';
+  $('#cand' + i).hidden = true;
+  el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  setTimeout(() => el.querySelector('input,select,button')?.focus({ preventScroll: true }), 350);
+}
+function msg(id, tipo, html) { $('#' + id).innerHTML = `<div class="msg ${tipo}">${html}</div>`; }
+
+function comprobar(i) {
+  if (i !== E.actual || E.resueltos.includes(i)) return;
+  const r = RETOS[i]; let ok = false, extra = '';
+  if (r.opciones) {
+    const x = $(`input[name=r${i}]:checked`);
+    if (!x) return msg('msg' + i, 'pista', 'Elige una opción antes de comprobar.');
+    ok = +x.value === r.correcta; if (!ok) extra = r.porOpcion[+x.value];
+  } else if (r.pares) {
+    const sel = $$(`#reto${i} select`);
+    if (sel.some(s => !s.value)) return msg('msg' + i, 'pista', 'Relaciona todos los conceptos antes de comprobar.');
+    const bien = sel.filter(s => s.value === r.pares[+s.dataset.k][1]).length;
+    ok = bien === r.pares.length; extra = `${bien} de ${r.pares.length} relaciones correctas. ${r.error}`;
+  } else if (r.secuencia) {
+    const a = E.ordenes[i], bien = a.filter((t, k) => t === r.secuencia[k]).length;
+    ok = bien === a.length; extra = `${bien} de ${a.length} pasos en su lugar. ${r.error}`;
+  } else {
+    const v = $('#r' + i + 'in').value;
+    if (!v.trim()) return msg('msg' + i, 'pista', 'Escribe tu respuesta antes de comprobar.');
+    ok = r.respuestas.some(x => norm(x) === norm(v)); extra = r.error;
+  }
+  E.intentos++;
+  if (!ok) return msg('msg' + i, 'er', `<b>Acceso denegado.</b> ${extra || ''}`);
+  // correcto
+  E.resueltos.push(i);
+  msg('msg' + i, 'ok', `<b>¡Acceso concedido!</b> ${r.ok}<br>Fragmento obtenido: <b class="mono">${r.letra}</b>`);
+  const el = $('#reto' + i); el.classList.remove('activo'); el.classList.add('resuelto');
+  $('#est' + i).textContent = '✓ Resuelto';
+  $$(`#reto${i} input, #reto${i} select, #reto${i} button`).forEach(x => x.disabled = true);
+  const s = $('#slot' + i); s.textContent = r.letra; s.classList.add('lleno'); s.setAttribute('aria-label', `Fragmento ${i + 1}: ${r.letra}`);
+  actualizarBarra();
+  E.actual++;
+  if (E.actual < RETOS.length) setTimeout(() => activar(E.actual), 900);
+  else setTimeout(activarPuerta, 900);
+}
+function pedirPista(i) {
+  const r = RETOS[i], cont = $('#pistas' + i), dadas = cont.children.length;
+  if (dadas >= r.pistas.length) return;
+  cont.insertAdjacentHTML('beforeend', `<div class="msg pista"><b>Pista ${dadas + 1}:</b> ${r.pistas[dadas]}</div>`);
+  E.pistas++; $('#sPistas').textContent = E.pistas;
+  const b = $(`[data-pista="${i}"]`); const rest = r.pistas.length - dadas - 1;
+  b.textContent = rest ? `💡 Pedir pista (${rest})` : '💡 Sin más pistas'; if (!rest) b.disabled = true;
+}
+function activarPuerta() {
+  const p = $('#puerta'); p.classList.remove('bloqueado'); p.classList.add('activo');
+  $('#estP').textContent = '▶ En curso'; p.querySelector('.candado').hidden = true;
+  $('#letrasP').textContent = RETOS.map(r => r.letra).join(' · ');
+  p.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  setTimeout(() => $('#rPin').focus({ preventScroll: true }), 350);
+}
+function abrirPuerta() {
+  if (E.fin) return;
+  const v = norm($('#rPin').value);
+  if (!v) return msg('msgP', 'pista', 'Escribe la clave antes de intentar abrir.');
+  E.intentos++;
+  if (v !== norm(CLAVE_FINAL)) return msg('msgP', 'er', '<b>Clave incorrecta.</b> Usa las 6 letras una sola vez y piensa en la palabra que significa "desplegar" o "poner en producción".');
+  E.fin = true; clearInterval(E.timer);
+  msg('msgP', 'ok', '<b>¡Servidor reiniciado!</b> La puerta se está abriendo…');
+  $('#puerta').classList.replace('activo', 'resuelto'); $('#estP').textContent = '✓ Abierta';
+  $$('#puerta input, #puerta button').forEach(x => x.disabled = true);
+  setTimeout(mostrarLogro, 900);
+}
+function mostrarLogro() {
+  const t = $('#sTiempo').textContent, f = $('#final');
+  const rango = E.pistas === 0 ? 'Arquitecto del código' : E.pistas <= 3 ? 'Desarrollador senior' : 'Desarrollador en ascenso';
+  f.innerHTML = `<div class="logro" role="status">
+    <div class="medalla" aria-hidden="true">🏆</div>
+    <span class="eyebrow">misión cumplida</span>
+    <h2>¡Escapaste del Bucle Infinito!</h2>
+    <p class="muted" style="max-width:56ch;margin-inline:auto">Rompiste el ciclo del virus usando lógica, tipos de datos, estructuras de control, arreglos y funciones: las mismas herramientas que usan los desarrolladores todos los días. El servidor está a salvo gracias a ti.</p>
+    <div class="resumen"><div><b>${t}</b>tiempo</div><div><b>${E.pistas}</b>pistas usadas</div><div><b>${E.intentos}</b>intentos</div></div>
+    <p>Rango obtenido: <b style="color:var(--mag)">${rango}</b></p>
+    <div class="fila" style="justify-content:center"><button class="btn pri" type="button" id="btnReiniciar">↻ Jugar de nuevo</button></div>
+  </div>`;
+  f.hidden = false; f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  $('#btnReiniciar').onclick = () => location.reload();
+}
+function actualizarBarra() {
+  const n = E.resueltos.length;
+  $('#sRetos').textContent = `${n}/${RETOS.length}`;
+  $('#barra i').style.width = (n / RETOS.length * 100) + '%';
+  $('#barra').setAttribute('aria-valuenow', n);
+}
+function iniciar() {
+  $('#intro').hidden = true; $('#sala').hidden = false;
+  pintarRetos();
+  E.inicio = Date.now();
+  E.timer = setInterval(() => {
+    const s = Math.floor((Date.now() - E.inicio) / 1000);
+    $('#sTiempo').textContent = `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }, 1000);
+  window.scrollTo(0, 0);
+  activar(0);
+}
+
+/* =====================================================================
+   SOLUCIONARIO DEL DOCENTE
+   ===================================================================== */
+function pintarSolucionario() {
+  $('#solucionario').innerHTML = `
+    <div class="tabla-scroll"><table>
+      <thead><tr><th>#</th><th>Tipo</th><th>Respuesta correcta y explicación</th><th>Letra</th></tr></thead>
+      <tbody>${RETOS.map((r, i) => `<tr><td>${i + 1}</td><td>${r.tipo}</td><td>${r.solucion}</td><td><code>${r.letra}</code></td></tr>`).join('')}
+      <tr><td>🚪</td><td>Puerta final</td><td><b>${CLAVE_FINAL}</b> (desplegar: publicar el programa para los usuarios). Se forma ordenando las letras ${RETOS.map(r => r.letra).join(', ')}.</td><td>—</td></tr></tbody>
+    </table></div>
+    <h3>Detalle de los retos con código</h3>
+    <p><b>Reto 5 · prueba de escritorio</b></p>
+    <div class="tabla-scroll"><table><thead><tr><th>i</th><th>¿Par?</th><th>Se suma</th><th>total</th></tr></thead><tbody>
+      <tr><td>1</td><td>No</td><td>1</td><td>1</td></tr><tr><td>2</td><td>Sí</td><td>20</td><td>21</td></tr><tr><td>3</td><td>No</td><td>3</td><td>24</td></tr>
+      <tr><td>4</td><td>Sí</td><td>40</td><td>64</td></tr><tr><td>5</td><td>No</td><td>5</td><td>69</td></tr><tr><td>6</td><td>Sí</td><td>60</td><td><b>129</b></td></tr></tbody></table></div>
+    <p style="margin-top:16px"><b>Reto 6 · prueba de escritorio</b> con lista = [4, 9, 2, 9, 7]</p>
+    <div class="tabla-scroll"><table><thead><tr><th>i</th><th>lista[i]</th><th>¿lista[i] &gt; mayor?</th><th>mayor</th><th>pos</th></tr></thead><tbody>
+      <tr><td>inicio</td><td>—</td><td>—</td><td>4</td><td>0</td></tr><tr><td>1</td><td>9</td><td>9 &gt; 4 → sí</td><td>9</td><td>1</td></tr>
+      <tr><td>2</td><td>2</td><td>2 &gt; 9 → no</td><td>9</td><td>1</td></tr><tr><td>3</td><td>9</td><td>9 &gt; 9 → no</td><td>9</td><td>1</td></tr>
+      <tr><td>4</td><td>7</td><td>7 &gt; 9 → no</td><td>9</td><td>1</td></tr></tbody></table></div>
+    <p style="margin-top:10px">Devuelve <code>pos * mayor = 1 × 9 = 9</code>. Errores frecuentes: responder 27 (usar la posición del segundo 9) o 18 (contar los índices desde 1).</p>
+    <h3>Respuestas aceptadas en los retos escritos</h3>
+    <ul><li>Reto 2: "do while", "do-while", "dowhile", "hacer mientras" (no distingue mayúsculas, tildes ni espacios).</li><li>Reto 5: 129 · Reto 6: 9 · Puerta: DEPLOY.</li></ul>
+    <h3>Sugerencias de aplicación</h3>
+    <ol>
+      <li>Duración estimada: 25 a 35 minutos, en parejas o en grupos de 3.</li>
+      <li>Antes de empezar, recuerda qué es una prueba de escritorio (tabla con el valor de cada variable en cada paso).</li>
+      <li>Al final, pide a cada grupo su tiempo, sus pistas y sus intentos, y comenten juntos los retos 5 y 6, que son los que más errores generan.</li>
+      <li>Evidencia sugerida: captura de pantalla del mensaje final con el resumen.</li>
+    </ol>`;
+}
+$('#formDoc').onsubmit = e => {
+  e.preventDefault();
+  if (norm($('#claveDoc').value) === norm(CLAVE_DOCENTE)) {
+    pintarSolucionario(); $('#solucionario').hidden = false; $('#msgDoc').innerHTML = ''; $('#formDoc').hidden = true;
+  } else msg('msgDoc', 'er', 'Clave incorrecta.');
+};
+
+/* =====================================================================
+   EVENTOS
+   ===================================================================== */
+$('#btnIniciar').onclick = iniciar;
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-comprobar]'); if (c) return comprobar(+c.dataset.comprobar);
+  const p = e.target.closest('[data-pista]'); if (p) return pedirPista(+p.dataset.pista);
+  const m = e.target.closest('[data-mover]');
+  if (m) {
+    const i = +m.dataset.mover, k = +m.dataset.k, j = k + (+m.dataset.d), a = E.ordenes[i];
+    [a[k], a[j]] = [a[j], a[k]]; pintarOrden(i);
+    $(`#orden${i} li:nth-child(${j + 1}) [data-d="${m.dataset.d}"]:not(:disabled)`)?.focus() || $(`#orden${i} li:nth-child(${j + 1}) button:not(:disabled)`)?.focus();
+    return;
+  }
+  if (e.target.id === 'btnPuerta') return abrirPuerta();
+  if (e.target.id === 'pistaPuerta') {
+    if ($('#pistasP').children.length) return;
+    $('#pistasP').innerHTML = '<div class="msg pista"><b>Pista:</b> La palabra empieza con D y termina con Y.</div>';
+    E.pistas++; $('#sPistas').textContent = E.pistas; e.target.disabled = true; e.target.textContent = '💡 Sin más pistas';
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.target.type !== 'text') return;
+  if (e.target.id === 'rPin') { e.preventDefault(); abrirPuerta(); }
+  const m = e.target.id.match(/^r(\d+)in$/); if (m) { e.preventDefault(); comprobar(+m[1]); }
+});
+</script>
+</body>
+</html>
